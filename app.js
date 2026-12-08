@@ -156,6 +156,7 @@ function visibleTools() {
 }
 
 function githubReadmeUrl(t) {
+  if (t.hideReadme) return "";
   return t.readmeUrl || `https://github.com/${SITE_CONFIG.githubUser}/${encodeURIComponent(t.repo)}#readme`;
 }
 
@@ -251,7 +252,7 @@ function toolCard(t) {
             <p class="tool-privacy-text">${esc(t.privacyDetail || "詳しくはアプリのREADMEをご確認ください。")}</p>
             <div class="tool-detail-links">
               ${toolReleaseInfo(t)}
-              <a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">仕様・README ↗</a>
+              ${githubReadmeUrl(t) ? `<a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">仕様・README ↗</a>` : ""}
             </div>
           </div>
         </details>
