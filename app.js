@@ -80,6 +80,22 @@ function fallbackHtml(label) {
     <a href="${RM_PAGE}" target="_blank" rel="noopener">researchmap のページ</a>でご覧ください。</div>`;
 }
 
+// ---- アイコン定義 ----
+
+const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
+const externalIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const expandIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const checkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
+const sparkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>';
+
+const SHELF_ICONS = {
+  research: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M8.5 8h7M8.5 11.5h5"/></svg>',
+  education: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 4.5-9 4.5-9-4.5L12 4Z"/><path d="M7 10.8v4.7c0 1.6 2.2 3 5 3s5-1.4 5-3v-4.7"/><path d="M21 9v6"/></svg>',
+  measurement: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  creative: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
+  other: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+};
+
 // ---- data.js から描画するセクション(通信不要)----
 
 function renderNews() {
@@ -98,13 +114,36 @@ function renderNews() {
   document.getElementById("news-archive-list").innerHTML = items.slice(3).map(newsItem).join("");
 }
 
-const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
-const expandIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+function isInstantWebTool(t) {
+  if (typeof t.instantTry === "boolean") return t.instantTry;
+  return String(t.platform || t.tags?.[0] || "").includes("Web");
+}
+
+function toolShelfId(t) {
+  const configuredShelves = new Set((SITE_CONFIG.shelves || []).map((s) => s.id));
+  if (t.shelf && configuredShelves.has(t.shelf)) return t.shelf;
+  const aud = t.audiences || [];
+  if (aud.includes("measurement") && configuredShelves.has("measurement")) return "measurement";
+  if (aud.includes("research") && configuredShelves.has("research")) return "research";
+  if (aud.includes("education") && configuredShelves.has("education")) return "education";
+  return SITE_CONFIG.shelves?.[0]?.id || "other";
+}
+
+function platformBadgeHtml(t) {
+  if (isInstantWebTool(t)) {
+    return `<span class="platform-pill is-instant">${sparkIcon}ブラウザですぐ試せる</span>`;
+  }
+  const label = t.platform || t.tags?.[0] || "アプリ";
+  const isMobile = label.includes("iPhone") || label.includes("iOS") || label.includes("Android");
+  return `<span class="platform-pill ${isMobile ? "is-mobile" : "is-desktop"}">${esc(label)}</span>`;
+}
 
 function toolPreview(tool, featured = false) {
-  if (!tool.screenshot) return '<p class="screen-unavailable">操作画面は準備中です。</p>';
+  if (!tool.screenshot) return '<div class="screen-unavailable">操作画面は準備中です</div>';
+  const portrait = tool.imageFit === "portrait";
+  const backdropStyle = tool.imageBackdrop ? ` style="background:${esc(tool.imageBackdrop)}"` : "";
   return `<figure class="tool-screen">
-    <button type="button" class="screen-button" data-screen="${esc(tool.repo)}" aria-label="${esc(tool.name)}の画面を拡大">
+    <button type="button" class="screen-button${portrait ? " is-portrait" : ""}" data-screen="${esc(tool.repo)}" aria-label="${esc(tool.name)}の画面を拡大"${backdropStyle}>
       <img src="${esc(tool.screenshot)}" alt="${esc(tool.name)}：${esc(tool.screenshotLabel || "操作画面")}" loading="${featured ? "eager" : "lazy"}" ${featured ? 'fetchpriority="high"' : ""} decoding="async" width="1440" height="900" style="object-position:${esc(tool.imagePosition || "center top")}">
       <span class="screen-expand">画面を拡大 ${expandIcon}</span>
     </button>
@@ -125,7 +164,7 @@ function toolReleaseInfoValues(version, updatedAt, repo = "") {
   if (version) details.push(`<span>v${esc(String(version).replace(/^v/i, ""))}</span>`);
   if (updatedAt) details.push(`<span>更新 ${esc(fmtShortDate(updatedAt))}</span>`);
   const syncAttribute = repo ? ` data-release-for="${esc(repo)}"` : "";
-  return details.length ? `<span class="tool-release-info"${syncAttribute}>${details.join("<i aria-hidden=\"true\">・</i>")}</span>` : "";
+  return details.length ? `<span class="tool-release-info"${syncAttribute}>${details.join('<i aria-hidden="true">・</i>')}</span>` : "";
 }
 
 function toolReleaseInfo(t) {
@@ -164,56 +203,237 @@ async function refreshReleaseInfo() {
       if (!response.ok) return;
       const release = await response.json();
       if (!release.tag_name) return;
-      const target = document.querySelector(`[data-release-for="${tool.repo}"]`);
-      if (target) replaceReleaseInfo(target, release.tag_name, release.published_at || release.created_at || tool.updatedAt);
+      document.querySelectorAll(`[data-release-for="${CSS.escape(tool.repo)}"]`).forEach((target) => {
+        replaceReleaseInfo(target, release.tag_name, release.published_at || release.created_at || tool.updatedAt);
+      });
     } catch {
       // GitHubへ接続できない場合は、data.js の表示値をそのまま使う。
     }
   }));
 }
 
+function trustBadgesHtml(t) {
+  const items = (t.tryBadges && t.tryBadges.length)
+    ? t.tryBadges
+    : (t.privacyHighlight ? [t.privacyHighlight] : []);
+  if (!items.length) return "";
+  return `<ul class="tool-trust-list" aria-label="特徴と安心ポイント">
+    ${items.map((item) => `<li>${checkIcon}<span>${esc(item)}</span></li>`).join("")}
+  </ul>`;
+}
+
 function toolCard(t) {
   const prototype = t.stage === "prototype";
-  return `<article class="tool-card${prototype ? " is-prototype" : ""}" data-tool="${esc(t.repo)}">
+  const instant = isInstantWebTool(t);
+  const ctaLabel = t.cta || (instant ? "ブラウザで試してみる" : "アプリを見る");
+  return `<article class="tool-card${prototype ? " is-prototype" : ""}${instant ? " is-instant-card" : ""}" data-tool="${esc(t.repo)}">
     ${toolPreview(t)}
-    <div class="tool-card-labels"><p class="tool-platform">${esc(t.platform || t.tags?.[0] || "アプリ")}</p>${prototype ? '<span class="stage-badge">試作中</span>' : ""}</div>
-    <h3>${esc(t.name)}</h3>
-    <p class="tool-description">${esc(t.summary || t.description)}</p>
-    <div class="tool-actions">
-      <a class="tool-open app-link" data-tool-id="${esc(t.repo)}" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.cta || "アプリを開く")} ${arrowIcon}</a>
-      <div class="tool-secondary-actions">
-        <a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">README</a>
-        <button class="plain-button discussion-jump" data-tool-id="${esc(t.repo)}" type="button">感想・質問</button>
+    <div class="tool-card-body">
+      <div class="tool-card-labels">
+        ${platformBadgeHtml(t)}
+        ${prototype ? '<span class="stage-badge">試作公開中</span>' : ""}
       </div>
-    </div>
-    <div class="tool-meta">
-      <details class="tool-data-note"><summary>できること・データの扱い</summary><p>${esc(t.description)}</p><p>${esc(t.privacyDetail || "詳しくはアプリのREADMEをご確認ください。")}</p>${toolReleaseInfo(t)}</details>
-      <span class="tool-count" data-count-for="${esc(t.repo)}">集計準備中</span>
+      ${t.hook ? `<p class="tool-hook">${esc(t.hook)}</p>` : ""}
+      <h3>${esc(t.name)}</h3>
+      <p class="tool-description">${esc(t.summary || t.description)}</p>
+      ${trustBadgesHtml(t)}
+      <div class="tool-actions">
+        <a class="tool-cta-button tool-open${instant ? " is-instant-cta" : ""}" data-tool-id="${esc(t.repo)}" href="${esc(t.url)}" target="_blank" rel="noopener">
+          <span>${esc(ctaLabel)}</span>
+          ${externalIcon}
+        </a>
+      </div>
+      <div class="tool-meta">
+        <details class="tool-data-note">
+          <summary>詳しい機能・データの扱い</summary>
+          <div class="tool-data-body">
+            <p>${esc(t.description)}</p>
+            <p class="tool-privacy-text">${esc(t.privacyDetail || "詳しくはアプリのREADMEをご確認ください。")}</p>
+            <div class="tool-detail-links">
+              ${toolReleaseInfo(t)}
+              <a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">仕様・README ↗</a>
+            </div>
+          </div>
+        </details>
+        <div class="tool-meta-right">
+          <button class="plain-button discussion-jump" data-tool-id="${esc(t.repo)}" type="button">感想・質問</button>
+          <span class="tool-count" data-count-for="${esc(t.repo)}" hidden></span>
+        </div>
+      </div>
     </div>
   </article>`;
 }
 
 let activeToolFilter = "all";
+let activeFeaturedRepo = SITE_CONFIG.featuredRepo || "";
+
+function featuredCandidates() {
+  const tools = visibleTools();
+  const repoList = Array.isArray(SITE_CONFIG.featuredRepos) && SITE_CONFIG.featuredRepos.length
+    ? SITE_CONFIG.featuredRepos
+    : [SITE_CONFIG.featuredRepo];
+  const resolved = repoList
+    .map((repo) => tools.find((t) => t.repo === repo))
+    .filter(Boolean);
+  return resolved.length ? resolved : tools.slice(0, 3);
+}
+
+function renderFeaturedShowcase() {
+  const candidates = featuredCandidates();
+  const feature = document.getElementById("featured-tool");
+  const tabsContainer = document.getElementById("featured-tabs");
+  if (!feature || !candidates.length) return;
+
+  if (!candidates.some((t) => t.repo === activeFeaturedRepo)) {
+    activeFeaturedRepo = candidates[0].repo;
+  }
+  const featured = candidates.find((t) => t.repo === activeFeaturedRepo) || candidates[0];
+  const instant = isInstantWebTool(featured);
+
+  if (tabsContainer) {
+    tabsContainer.innerHTML = candidates.map((item) => {
+      const selected = item.repo === featured.repo;
+      return `<button type="button" role="tab" class="featured-tab" id="featured-tab-${esc(item.repo)}" data-featured-repo="${esc(item.repo)}" aria-selected="${selected}" tabindex="${selected ? "0" : "-1"}">${esc(item.featuredTab || item.name)}</button>`;
+    }).join("");
+  }
+
+  feature.setAttribute("aria-labelledby", "featured-title");
+  feature.innerHTML = `
+    ${toolPreview(featured, true)}
+    <div class="featured-copy">
+      <div class="featured-badges">
+        ${platformBadgeHtml(featured)}
+        ${featured.privacyHighlight ? `<span class="featured-trust-note">${esc(featured.privacyHighlight)}</span>` : ""}
+      </div>
+      <h2 id="featured-title">${esc(featured.name)}</h2>
+      <p>${esc(featured.featuredCopy || featured.hook || featured.summary || featured.description)}</p>
+      <div class="featured-actions">
+        <a class="tool-cta-button tool-open${instant ? " is-instant-cta" : ""}" data-tool-id="${esc(featured.repo)}" href="${esc(featured.url)}" target="_blank" rel="noopener">
+          <span>${esc(featured.cta || "使ってみる")}</span>
+          ${externalIcon}
+        </a>
+        <a class="featured-more-link" href="#shelf-${esc(toolShelfId(featured))}">同じ棚の道具を見る ↓</a>
+      </div>
+    </div>`;
+}
+
+function activeShelvesWithTools() {
+  const tools = visibleTools();
+  const baseShelves = (SITE_CONFIG.shelves || []).map((shelf) => ({
+    ...shelf,
+    tools: tools.filter((t) => toolShelfId(t) === shelf.id),
+  })).filter((shelf) => shelf.tools.length > 0);
+
+  const assigned = new Set(baseShelves.flatMap((s) => s.tools.map((t) => t.repo)));
+  const unassigned = tools.filter((t) => !assigned.has(t.repo));
+  if (unassigned.length > 0) {
+    baseShelves.push({
+      id: "other",
+      badge: "その他の道具",
+      title: "その他の公開ツール",
+      lead: "新しく追加されたツールです。",
+      summaryItems: unassigned.map((t) => t.name),
+      tools: unassigned,
+    });
+  }
+  return baseShelves;
+}
+
+function renderShelfNavigation(shelves) {
+  const heroPills = document.getElementById("hero-shelf-pills");
+  if (heroPills) {
+    heroPills.innerHTML = shelves.map((shelf) =>
+      `<a class="hero-map-pill" href="#shelf-${esc(shelf.id)}" data-shelf-jump="${esc(shelf.id)}">
+        <span>${esc(shelf.badge || shelf.title)}</span>
+        <small>${shelf.tools.length}</small>
+      </a>`
+    ).join("");
+  }
+
+  const overview = document.getElementById("shelf-overview");
+  if (overview) {
+    overview.innerHTML = `<div class="shelf-nav-grid">
+      ${shelves.map((shelf) => {
+        const icon = SHELF_ICONS[shelf.id] || SHELF_ICONS.other;
+        const chips = (shelf.summaryItems && shelf.summaryItems.length
+          ? shelf.summaryItems
+          : shelf.tools.map((t) => t.name)
+        ).slice(0, 4);
+        return `<a class="shelf-nav-card" href="#shelf-${esc(shelf.id)}" data-shelf-jump="${esc(shelf.id)}">
+          <div class="shelf-nav-top">
+            <span class="shelf-nav-icon">${icon}</span>
+            <span class="shelf-nav-badge">${esc(shelf.badge || shelf.title)}</span>
+            <span class="shelf-nav-count">${shelf.tools.length}件</span>
+          </div>
+          <p class="shelf-nav-items">${chips.map((c) => `<span>${esc(c)}</span>`).join("")}</p>
+        </a>`;
+      }).join("")}
+    </div>`;
+  }
+}
+
+function updateFilterButtonLabels() {
+  const tools = visibleTools();
+  const counts = {
+    all: tools.length,
+    instant: tools.filter((t) => isInstantWebTool(t)).length,
+    research: tools.filter((t) => toolShelfId(t) === "research").length,
+    education: tools.filter((t) => toolShelfId(t) === "education").length,
+    measurement: tools.filter((t) => toolShelfId(t) === "measurement").length,
+    creative: tools.filter((t) => toolShelfId(t) === "creative").length,
+  };
+  const baseLabels = {
+    all: "すべて",
+    instant: "ブラウザですぐ試せる",
+    research: "論文・研究",
+    education: "授業・採点",
+    measurement: "反応・視線計測",
+    creative: "創作・フィールド",
+  };
+  document.querySelectorAll("[data-tool-filter]").forEach((btn) => {
+    const key = btn.dataset.toolFilter;
+    const label = baseLabels[key];
+    if (!label) return;
+    const count = counts[key] ?? 0;
+    const prefix = key === "instant" ? `${sparkIcon}` : "";
+    btn.innerHTML = `${prefix}<span>${esc(label)}</span><small>${count}</small>`;
+  });
+}
 
 function renderTools() {
   const lead = document.getElementById("tools-lead");
   if (lead) lead.textContent = SITE_CONFIG.text?.toolsLead || "";
-  const tools = visibleTools();
-  const featured = tools.find((t) => t.repo === SITE_CONFIG.featuredRepo) || tools.find((t) => t.stage !== "prototype");
-  const feature = document.getElementById("featured-tool");
-  if (feature && featured) {
-    feature.innerHTML = `${toolPreview(featured, true)}<div class="featured-copy">
-      <h2 id="featured-title">${esc(featured.name)}</h2>
-      <p>${esc(featured.featuredCopy || featured.summary || featured.description)}</p>
-      <a class="app-link tool-open" data-tool-id="${esc(featured.repo)}" href="${esc(featured.url)}" target="_blank" rel="noopener">${esc(featured.cta || "使ってみる")} ${arrowIcon}</a>
-    </div>`;
-  }
+
+  renderFeaturedShowcase();
+
+  const shelves = activeShelvesWithTools();
+  renderShelfNavigation(shelves);
+  updateFilterButtonLabels();
+
   const grid = document.getElementById("tool-grid");
   if (!grid) return;
-  const ready = tools.filter((t) => t.stage !== "prototype");
-  const prototypes = tools.filter((t) => t.stage === "prototype");
-  grid.innerHTML = `<div class="tool-grid ready-grid">${ready.map(toolCard).join("")}</div>
-    ${prototypes.length ? `<details class="prototype-group" id="prototype-group"><summary><span>公開中の試作アプリも見る <small id="prototype-count">${prototypes.length}件</small></span><span class="prototype-hint">開発中のものは、こちらにまとめています。</span></summary><div class="tool-grid">${prototypes.map(toolCard).join("")}</div></details>` : ""}`;
+
+  grid.innerHTML = shelves.map((shelf) => {
+    const icon = SHELF_ICONS[shelf.id] || SHELF_ICONS.other;
+    return `<section class="tool-shelf" id="shelf-${esc(shelf.id)}" data-shelf="${esc(shelf.id)}" aria-labelledby="shelf-heading-${esc(shelf.id)}">
+      <header class="shelf-header">
+        <div class="shelf-title-row">
+          <span class="shelf-icon">${icon}</span>
+          <div>
+            <div class="shelf-kicker-row">
+              <span class="shelf-badge">${esc(shelf.badge || "カテゴリ")}</span>
+              <span class="shelf-count" data-shelf-count="${esc(shelf.id)}">${shelf.tools.length}件</span>
+            </div>
+            <h3 id="shelf-heading-${esc(shelf.id)}">${esc(shelf.title)}</h3>
+          </div>
+        </div>
+        ${shelf.lead ? `<p class="shelf-lead">${esc(shelf.lead)}</p>` : ""}
+      </header>
+      <div class="tool-grid">${shelf.tools.map(toolCard).join("")}</div>
+    </section>`;
+  }).join("");
+
+  applyToolCounts();
   filterTools();
 }
 
@@ -221,54 +441,148 @@ function renderArticles() {
   document.getElementById("article-grid").innerHTML = SITE_CONFIG.articles.map((article) => `
     <article class="article-card">
       <a class="article-card-link tool-open" data-tool-id="${esc(article.repo)}" href="${esc(article.url)}" target="_blank" rel="noopener" aria-labelledby="article-title-${esc(article.repo)}">
-        <img class="article-thumbnail" src="${esc(article.thumbnail)}" alt="" width="800" height="450" loading="lazy" decoding="async">
+        <div class="article-thumb-wrap">
+          <img class="article-thumbnail" src="${esc(article.thumbnail)}" alt="" width="800" height="450" loading="lazy" decoding="async">
+          ${article.tag ? `<span class="article-tag">${esc(article.tag)}</span>` : ""}
+        </div>
         <div class="article-copy">
           <h3 id="article-title-${esc(article.repo)}">${esc(article.name)} <span aria-hidden="true">↗</span></h3>
           <p>${esc(article.description)}</p>
+          <span class="article-cta">今日の記事を読む →</span>
         </div>
       </a>
     </article>`).join("");
 }
 
+function matchesToolFilter(tool, filterValue) {
+  if (filterValue === "all") return true;
+  if (filterValue === "instant") return isInstantWebTool(tool);
+  return toolShelfId(tool) === filterValue;
+}
+
 function filterTools() {
   const query = (document.getElementById("tool-search")?.value || "").normalize("NFKC").toLocaleLowerCase("ja").trim();
   const words = query.split(/\s+/).filter(Boolean);
-  let readyCount = 0, prototypeCount = 0;
+  let matchedTotal = 0;
+  let instantMatched = 0;
+  const shelfCounts = new Map();
+
   for (const t of visibleTools()) {
-    const haystack = [t.name, t.repo, t.summary, t.description, t.platform, ...(t.tags || [])].join(" ").normalize("NFKC").toLocaleLowerCase("ja");
-    const matches = (activeToolFilter === "all" || (t.audiences || []).includes(activeToolFilter)) && words.every((word) => haystack.includes(word));
-    const card = document.querySelector(`[data-tool="${t.repo}"]`);
+    const haystack = [
+      t.name,
+      t.repo,
+      t.hook,
+      t.summary,
+      t.description,
+      t.platform,
+      t.privacyHighlight,
+      ...(t.tryBadges || []),
+      ...(t.tags || []),
+    ].join(" ").normalize("NFKC").toLocaleLowerCase("ja");
+
+    const matches = matchesToolFilter(t, activeToolFilter) && words.every((word) => haystack.includes(word));
+    const card = document.querySelector(`[data-tool="${CSS.escape(t.repo)}"]`);
     if (card) card.hidden = !matches;
-    if (matches) t.stage === "prototype" ? prototypeCount++ : readyCount++;
+    if (matches) {
+      matchedTotal++;
+      if (isInstantWebTool(t)) instantMatched++;
+      const sId = toolShelfId(t);
+      shelfCounts.set(sId, (shelfCounts.get(sId) || 0) + 1);
+    }
   }
+
+  document.querySelectorAll("[data-shelf]").forEach((section) => {
+    const sId = section.dataset.shelf;
+    const c = shelfCounts.get(sId) || 0;
+    section.hidden = c === 0;
+    const badge = section.querySelector(`[data-shelf-count="${CSS.escape(sId)}"]`);
+    if (badge) badge.textContent = `${c}件`;
+  });
+
   const count = document.getElementById("tool-result-count");
-  if (count) count.textContent = `${readyCount}件のアプリ${prototypeCount ? `・試作 ${prototypeCount}件` : ""}`;
-  const prototypes = document.getElementById("prototype-group");
-  if (prototypes) {
-    prototypes.hidden = prototypeCount === 0;
-    if (query) prototypes.open = prototypeCount > 0;
-    const prototypeLabel = document.getElementById("prototype-count");
-    if (prototypeLabel) prototypeLabel.textContent = `${prototypeCount}件`;
+  if (count) {
+    count.textContent = activeToolFilter === "instant"
+      ? `ブラウザですぐ試せる ${matchedTotal}件を表示中`
+      : `表示中: ${matchedTotal}件（うちブラウザですぐ試せる ${instantMatched}件）`;
   }
+
   const empty = document.getElementById("catalog-empty");
-  if (empty) empty.hidden = readyCount + prototypeCount !== 0;
+  if (empty) empty.hidden = matchedTotal !== 0;
+}
+
+function setActiveFilter(value) {
+  activeToolFilter = value;
+  document.querySelectorAll("[data-tool-filter]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.toolFilter === value));
+  });
+  filterTools();
 }
 
 function bindCatalogInteractions() {
   const search = document.getElementById("tool-search");
   search?.addEventListener("input", filterTools);
-  const filters = [...document.querySelectorAll("[data-tool-filter]")];
-  const chooseFilter = (value) => {
-    activeToolFilter = value;
-    filters.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.toolFilter === value)));
-    filterTools();
-  };
-  filters.forEach((button) => button.addEventListener("click", () => chooseFilter(button.dataset.toolFilter)));
-  document.getElementById("clear-tool-filters")?.addEventListener("click", () => {
-    search.value = "";
-    chooseFilter("all");
-    search.focus();
+
+  document.querySelectorAll("[data-tool-filter]").forEach((button) => {
+    button.addEventListener("click", () => setActiveFilter(button.dataset.toolFilter));
   });
+
+  document.getElementById("clear-tool-filters")?.addEventListener("click", () => {
+    if (search) search.value = "";
+    setActiveFilter("all");
+    search?.focus();
+  });
+
+  document.addEventListener("click", (event) => {
+    // ヒーローの「注目アプリ」タブ切り替え
+    const featuredTab = event.target.closest("[data-featured-repo]");
+    if (featuredTab) {
+      activeFeaturedRepo = featuredTab.dataset.featuredRepo;
+      renderFeaturedShowcase();
+      applyToolCounts();
+      return;
+    }
+
+    // 「ブラウザですぐ試せる道具を見る」クイック導線
+    const quickFilter = event.target.closest("[data-quick-filter]");
+    if (quickFilter) {
+      if (search) search.value = "";
+      setActiveFilter(quickFilter.dataset.quickFilter);
+      document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    // 早見ナビから特定の棚へ移動するとき、非表示にならないようフィルターを解除してからスクロール
+    const shelfJump = event.target.closest("[data-shelf-jump]");
+    if (shelfJump) {
+      const targetShelfId = shelfJump.dataset.shelfJump;
+      const targetEl = document.getElementById(`shelf-${targetShelfId}`);
+      if (activeToolFilter !== "all" || (search && search.value.trim())) {
+        if (search) search.value = "";
+        setActiveFilter("all");
+      }
+      if (targetEl) {
+        event.preventDefault();
+        targetEl.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  });
+
+  // 注目タブの左右矢印キー対応
+  document.getElementById("featured-tabs")?.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const tabs = [...document.querySelectorAll("[data-featured-repo]")];
+    const idx = tabs.findIndex((t) => t.dataset.featuredRepo === activeFeaturedRepo);
+    if (idx === -1 || !tabs.length) return;
+    event.preventDefault();
+    const nextIdx = event.key === "ArrowRight"
+      ? (idx + 1) % tabs.length
+      : (idx - 1 + tabs.length) % tabs.length;
+    activeFeaturedRepo = tabs[nextIdx].dataset.featuredRepo;
+    renderFeaturedShowcase();
+    applyToolCounts();
+    document.querySelector(`[data-featured-repo="${CSS.escape(activeFeaturedRepo)}"]`)?.focus();
+  });
+
   const dialog = document.getElementById("screen-dialog");
   let opener = null;
   document.addEventListener("click", (event) => {
@@ -278,7 +592,9 @@ function bindCatalogInteractions() {
     if (!t?.screenshot) return;
     opener = button;
     document.getElementById("screen-dialog-title").textContent = t.name;
-    document.getElementById("screen-dialog-caption").textContent = t.screenshotLabel || "実際の操作画面";
+    document.getElementById("screen-dialog-caption").textContent = t.hook
+      ? `${t.screenshotLabel || "実際の操作画面"} — ${t.hook}`
+      : (t.screenshotLabel || "実際の操作画面");
     const img = document.getElementById("screen-dialog-image");
     img.src = t.screenshot;
     img.alt = `${t.name}：${t.screenshotLabel || "操作画面"}`;
@@ -286,7 +602,7 @@ function bindCatalogInteractions() {
     const link = document.getElementById("screen-dialog-link");
     link.href = t.url;
     link.dataset.toolId = t.repo;
-    link.textContent = t.cta || "アプリを開く";
+    link.textContent = t.cta || (isInstantWebTool(t) ? "ブラウザで試してみる" : "アプリを開く");
     dialog.showModal();
     document.querySelector(".screen-dialog-image").scrollTop = 0;
   });
@@ -315,7 +631,6 @@ function renderInterests() {
   const cfg = SITE_CONFIG.interests || {};
   const items = (cfg.items || []).filter((t) => String(t).trim());
 
-  // 中身が空ならセクションごと隠す（applyLayout がこの印を見て並びから外す）
   if (items.length === 0) {
     section.dataset.empty = "true";
     return;
@@ -331,40 +646,6 @@ function renderInterests() {
   document.getElementById("interest-list").innerHTML = items
     .map((t) => `<li>${esc(t)}</li>`)
     .join("");
-}
-
-// ---- セクションの並び順・表示/非表示を data.js の sectionOrder で反映 ----
-
-const SECTION_LABELS = {
-  interests: "関心のあるテーマ",
-  news: "お知らせ",
-  tools: "公開ツール",
-  publications: "研究業績",
-  career: "経歴",
-  contact: "連絡先",
-};
-const DEFAULT_ORDER = ["interests", "news", "tools", "publications", "career", "contact"];
-
-function applyLayout() {
-  const main = document.querySelector("main");
-  const nav = document.getElementById("nav-links");
-  const order = (SITE_CONFIG.sectionOrder || DEFAULT_ORDER).filter((k) => SECTION_LABELS[k]);
-
-  // まず対象セクションを全部隠し、順番どおりに出し直す
-  Object.keys(SECTION_LABELS).forEach((k) => {
-    const el = document.querySelector(`[data-section="${k}"]`);
-    if (el) el.hidden = true;
-  });
-
-  const navLinks = [];
-  order.forEach((key) => {
-    const el = document.querySelector(`[data-section="${key}"]`);
-    if (!el || el.dataset.empty === "true") return; // 中身が空のものは並びから外す
-    el.hidden = false;
-    main.appendChild(el); // sectionOrder の順に並べ直す
-    navLinks.push(`<a href="#${key}">${esc(SECTION_LABELS[key])}</a>`);
-  });
-  nav.innerHTML = navLinks.join("");
 }
 
 // ---- researchmap から描画するセクション ----
@@ -411,7 +692,6 @@ async function renderKeywords() {
     .join("");
 }
 
-// 年ごとに区切ったリストを作る(論文・発表で共通)
 function groupedListHtml(items, itemHtml) {
   const groups = new Map();
   for (const it of items) {
@@ -536,9 +816,24 @@ const COMMUNITY = {
   user: null,
   isModerator: false,
   comments: [],
-  activeTool: "class-picker",
+  counts: new Map(),
+  activeTool: visibleTools()[0]?.repo || "plamo-babeldoc",
   api: null,
 };
+
+function applyToolCounts() {
+  document.querySelectorAll("[data-count-for]").forEach((el) => {
+    const repo = el.dataset.countFor;
+    const opens = Number(COMMUNITY.counts.get(repo) || 0);
+    if (opens > 0) {
+      el.textContent = `${opens.toLocaleString("ja-JP")}回 試されました`;
+      el.hidden = false;
+    } else {
+      el.textContent = "";
+      el.hidden = true;
+    }
+  });
+}
 
 function setCommunityStatus(message) {
   const el = document.getElementById("auth-status");
@@ -551,6 +846,9 @@ function renderTopicTabs() {
   const options = (entries) => entries.map((entry) => `<option value="${esc(entry.repo)}">${esc(entry.name)}${entry.stage === "prototype" ? "（試作中）" : ""}</option>`).join("");
   select.innerHTML = `<optgroup label="アプリ">${options(visibleTools())}</optgroup>
     <optgroup label="読みもの">${options(SITE_CONFIG.articles)}</optgroup>`;
+  if (![...visibleTools(), ...SITE_CONFIG.articles].some((e) => e.repo === COMMUNITY.activeTool)) {
+    COMMUNITY.activeTool = visibleTools()[0]?.repo || SITE_CONFIG.articles[0]?.repo || "";
+  }
   select.value = COMMUNITY.activeTool;
 }
 
@@ -685,15 +983,15 @@ function listenToCounts() {
   const { db, fs } = COMMUNITY.api;
   fs.onSnapshot(fs.collection(db, "toolStats"), (snapshot) => {
     let total = 0;
+    COMMUNITY.counts.clear();
     snapshot.forEach((item) => {
       const opens = Number(item.data().opens || 0);
       total += opens;
-      document.querySelectorAll(`[data-count-for="${CSS.escape(item.id)}"]`).forEach((el) => {
-        el.textContent = `試された回数: ${opens.toLocaleString("ja-JP")}回`;
-      });
+      COMMUNITY.counts.set(item.id, opens);
     });
+    applyToolCounts();
     const totalEl = document.getElementById("total-open-count");
-    if (totalEl) totalEl.textContent = total > 0 ? `${total.toLocaleString("ja-JP")}回 試されました` : "これから記録を始めます";
+    if (totalEl) totalEl.textContent = total > 0 ? `これまでに延べ ${total.toLocaleString("ja-JP")}回 試されました` : "これから記録を始めます";
   }, (error) => {
     console.warn("利用回数を読み込めませんでした", error);
   });
@@ -756,7 +1054,6 @@ function bindPlazaInteractions() {
       selectTopic(jump.dataset.toolId);
       document.getElementById("community")?.scrollIntoView({ behavior: "smooth" });
     }
-
   });
 
   const textarea = document.getElementById("comment-text");
@@ -842,10 +1139,6 @@ async function initCommunity() {
 }
 
 // ---- 管理モード（URL に ?admin=1 を付けたときだけ動く）----
-// ボタンで表示/非表示を切り替え → その場でプレビュー反映。
-// 最後に「反映する」で、書き換え済みの data.js をコピーして GitHub の
-// 編集画面を開く（貼り付けて緑のボタンを押せば公開に反映される）。
-// 鍵（トークン）は使わない安全な方式。訪問者には出ません。
 
 async function renderAdminPanel() {
   if (new URLSearchParams(location.search).get("admin") !== "1") return;
@@ -874,7 +1167,6 @@ async function renderAdminPanel() {
   document.body.appendChild(panel);
   panel.querySelector(".admin-close").onclick = () => panel.remove();
 
-  // 現在の data.js の中身（コメントも含む全文）。ボタン操作でこのテキストを書き換えていく
   let dataJsText;
   let repos;
   try {
@@ -895,23 +1187,17 @@ async function renderAdminPanel() {
 
   const pagesUrl = (name) => `https://${user.toLowerCase()}.github.io/${name}/`;
   const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  let dirty = false;
 
-  // 状態判定は「毎回取り直した data.js の最新テキスト」で行う。
-  // （ブラウザが古い data.js を覚えていても、二重追加などの事故が起きないように）
   const inText = (repo) =>
     new RegExp(`repo:\\s*"${reEscape(repo)}"`).test(dataJsText);
   const shownInText = (repo) =>
-    new RegExp(`show:\\s*true\\s*,\\s*\\n\\s*repo:\\s*"${reEscape(repo)}"`).test(dataJsText);
+    new RegExp(`show:\\s*true\\s*,\\s*\\r?\\n\\s*repo:\\s*"${reEscape(repo)}"`).test(dataJsText);
 
-  // data.js テキスト内の該当ツールの show: を書き換える（コメントはそのまま残る）
   function setShowInText(repo, value) {
-    const re = new RegExp(`show:\\s*(?:true|false)(\\s*,\\s*\\n\\s*repo:\\s*"${reEscape(repo)}")`);
+    const re = new RegExp(`show:\\s*(?:true|false)(\\s*,\\s*\\r?\\n\\s*repo:\\s*"${reEscape(repo)}")`);
     dataJsText = dataJsText.replace(re, `show: ${value}$1`);
   }
 
-  // 未登録リポジトリのブロックを tools 一覧の末尾に挿し込む
-  // （表示順は「上=古い、下=新しい」なので、新しいツールは最後に足す）
   function addToolToText(entry) {
     const block =
 `    {
@@ -924,17 +1210,17 @@ async function renderAdminPanel() {
     },
 `;
     const start = dataJsText.indexOf("tools: [");
-    const closeIdx = start === -1 ? -1 : dataJsText.indexOf("\n  ],", start);
+    const closeMatch = start === -1 ? null : /\r?\n  \],/.exec(dataJsText.slice(start));
+    const closeIdx = closeMatch ? start + closeMatch.index : -1;
     if (closeIdx !== -1) {
-      dataJsText = dataJsText.slice(0, closeIdx + 1) + block + dataJsText.slice(closeIdx + 1);
+      const newlineLen = dataJsText[closeIdx] === "\r" ? 2 : 1;
+      dataJsText = dataJsText.slice(0, closeIdx + newlineLen) + block + dataJsText.slice(closeIdx + newlineLen);
     } else {
-      // 想定外の書式のときの保険: 先頭に挿す（壊すよりまし）
-      dataJsText = dataJsText.replace(/tools:\s*\[\s*\n/, (m) => m + block);
+      dataJsText = dataJsText.replace(/tools:\s*\[\s*\r?\n/, (m) => m + block);
     }
   }
 
   function markDirty() {
-    dirty = true;
     panel.querySelector(".admin-apply").hidden = false;
   }
 
@@ -967,12 +1253,10 @@ async function renderAdminPanel() {
           setShowInText(repoName, false);
           if (t) t.show = false;
         } else if (act === "show" || (act === "add" && inText(repoName))) {
-          // すでに data.js にある場合は show を切り替えるだけ（二重追加しない）
           setShowInText(repoName, true);
           if (t) {
             t.show = true;
           } else {
-            // 画面プレビュー用の仮エントリ（反映される内容は data.js テキスト側が正）
             const r = repos.find((x) => x.name === repoName);
             SITE_CONFIG.tools.push({
               show: true, repo: r.name, name: r.name,
@@ -993,7 +1277,8 @@ async function renderAdminPanel() {
           SITE_CONFIG.tools.push(entry);
           addToolToText(entry);
         }
-        renderTools(); // ページ本体を即時プレビュー更新
+        renderTools();
+        renderTopicTabs();
         markDirty();
         renderRows();
       });
