@@ -229,7 +229,7 @@ function toolCard(t) {
   const ctaLabel = t.cta || (instant ? "ブラウザで試してみる" : "アプリを見る");
   return `<article class="tool-card${prototype ? " is-prototype" : ""}${instant ? " is-instant-card" : ""}" data-tool="${esc(t.repo)}">
     ${toolPreview(t)}
-    <div class="tool-card-body">
+    <div class="tool-card-main">
       <div class="tool-card-labels">
         ${platformBadgeHtml(t)}
         ${prototype ? '<span class="stage-badge">試作公開中</span>' : ""}
@@ -238,28 +238,28 @@ function toolCard(t) {
       <h3>${esc(t.name)}</h3>
       <p class="tool-description">${esc(t.summary || t.description)}</p>
       ${trustBadgesHtml(t)}
-      <div class="tool-actions">
-        <a class="tool-cta-button tool-open${instant ? " is-instant-cta" : ""}" data-tool-id="${esc(t.repo)}" href="${esc(t.url)}" target="_blank" rel="noopener">
-          <span>${esc(ctaLabel)}</span>
-          ${externalIcon}
-        </a>
-      </div>
-      <div class="tool-meta">
-        <details class="tool-data-note">
-          <summary>詳しい機能・データの扱い</summary>
-          <div class="tool-data-body">
-            <p>${esc(t.description)}</p>
-            <p class="tool-privacy-text">${esc(t.privacyDetail || "詳しくはアプリのREADMEをご確認ください。")}</p>
-            <div class="tool-detail-links">
-              ${toolReleaseInfo(t)}
-              ${githubReadmeUrl(t) ? `<a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">仕様・README ↗</a>` : ""}
-            </div>
+    </div>
+    <div class="tool-actions">
+      <a class="tool-cta-button tool-open${instant ? " is-instant-cta" : ""}" data-tool-id="${esc(t.repo)}" href="${esc(t.url)}" target="_blank" rel="noopener">
+        <span>${esc(ctaLabel)}</span>
+        ${externalIcon}
+      </a>
+    </div>
+    <div class="tool-meta">
+      <details class="tool-data-note">
+        <summary>詳しい機能・データの扱い</summary>
+        <div class="tool-data-body">
+          <p>${esc(t.description)}</p>
+          <p class="tool-privacy-text">${esc(t.privacyDetail || "詳しくはアプリのREADMEをご確認ください。")}</p>
+          <div class="tool-detail-links">
+            ${toolReleaseInfo(t)}
+            ${githubReadmeUrl(t) ? `<a class="readme-button" href="${esc(githubReadmeUrl(t))}" target="_blank" rel="noopener" aria-label="${esc(t.name)}のGitHub READMEを見る">仕様・README ↗</a>` : ""}
           </div>
-        </details>
-        <div class="tool-meta-right">
-          <button class="plain-button discussion-jump" data-tool-id="${esc(t.repo)}" type="button">感想・質問</button>
-          <span class="tool-count" data-count-for="${esc(t.repo)}" hidden></span>
         </div>
+      </details>
+      <div class="tool-meta-right">
+        <button class="plain-button discussion-jump" data-tool-id="${esc(t.repo)}" type="button">感想・質問</button>
+        <span class="tool-count" data-count-for="${esc(t.repo)}" hidden></span>
       </div>
     </div>
   </article>`;
