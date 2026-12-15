@@ -383,6 +383,30 @@ const SITE_CONFIG = {
       hideReadme: true,
       cta: "ブラウザで開く",
     },
+    {
+      show: true,
+      repo: "design-thinking-studio",
+      shelf: "education",
+      name: "Design Thinking Studio",
+      hook: "授業やワークショップで、デザイン思考の5ステップを付箋とAI壁打ちで進めたいときに",
+      url: "https://dt.mlabcraft.com/",
+      description:
+        "共感・問題定義・創造・プロトタイプ・テストの5ステップを、付箋・テンプレート・AI壁打ちで進めるデザイン思考Webアプリです。6桁のルームコードや共有URLでチーム・授業の共同編集ができ、ログインすると非公開ボードのクラウド同期も使えます。Markdownのダウンロードや印刷・PDF保存にも対応します。",
+      tags: ["Webアプリ", "授業支援", "デザイン思考"],
+      category: "授業支援",
+      audiences: ["education"],
+      platform: "Webアプリ",
+      instantTry: true,
+      tryBadges: ["登録不要ですぐ試せる", "ルームコードで共同編集"],
+      summary: "5ステップの付箋ボードとテンプレート、AI壁打ち、ルームコード共有での共同編集をブラウザだけで。",
+      screenshot: "assets/design-thinking-studio-craft.png",
+      screenshotLabel: "プロジェクト作成とルーム参加のトップ画面",
+      imagePosition: "center top",
+      privacyHighlight: "未ログインでも共有ボードを利用可能",
+      privacyDetail: "ログインすると非公開ボードをスマホ・PC間で同期します。未ログインでもルームコードの共有ボードは使えます。アプリ内のGemini AI壁打ちを使う場合は、入力内容をGemini APIへ送ります。",
+      hideReadme: true,
+      cta: "ブラウザで試してみる",
+    },
 
     // ---- 棚3: 反応・視線計測 ----
     {
