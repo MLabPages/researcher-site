@@ -55,8 +55,8 @@ const SITE_CONFIG = {
       id: "creative",
       badge: "創作・フィールド",
       title: "音をつくる・まちを歩く",
-      lead: "鼻歌から伴奏つきメロディーを育てる音楽スケッチや、古地図と現代地図を重ねる地域・防災マップ。",
-      summaryItems: ["鼻歌から作曲", "古地図×防災マップ"],
+      lead: "鼻歌からの作曲、光る指板でのギター練習、古地図と現代地図を重ねて見る地域・防災マップ。",
+      summaryItems: ["鼻歌から作曲", "ギター練習", "古地図×防災マップ"],
     },
   ],
 
@@ -90,6 +90,10 @@ const SITE_CONFIG = {
   // ---- お知らせ ----
   // 上に書いたものほど先に表示。古いものは消してOK。
   news: [
+    {
+      date: "2026-12-16",
+      text: "光る指板を見ながらロックギターを練習できる「FRETGLOW」を掲載しました。ギターが手元になくても、画面をタップして演奏できます。",
+    },
     {
       date: "2026-11-10",
       text: "英語の論文PDFをレイアウトを保ったまま日本語で読めるWindowsアプリ「PLaMo論文リーダー」を公開しました。インストーラーで導入でき、翻訳はPC内のPLaMo 3 Translateで行うため論文を外部に送りません。",
@@ -342,7 +346,7 @@ const SITE_CONFIG = {
       shelf: "education",
       name: "ClassBGM",
       hook: "授業のシーンに合わせて、ブラウザだけでBGMとタイマーを回したいときに",
-      url: "https://classbgm.pages.dev/",
+      url: "https://classbgm.mlabcraft.com/",
       description:
         "授業中のシーンに合わせて使えるBGMプレイヤー＆カウントダウンタイマーです。自習・グループワーク・読書・テスト・休憩などのプリセットとオリジナルメロディ、お話モード、終了チャイム、黒板・画面表示モードを備え、音声はWeb Audio APIでブラウザ内生成するため外部音源ファイルは不要です。",
       tags: ["Webアプリ", "授業支援", "BGM", "タイマー"],
@@ -491,7 +495,7 @@ const SITE_CONFIG = {
       featuredTab: "鼻歌で作曲",
       featuredCopy: "思いついた鼻歌をその場でメロディー譜に。コード伴奏を付けて気軽に音楽スケッチ。",
       hook: "ふと思いついた鼻歌や口笛から、メロディー譜と伴奏つきの曲を育てたいときに",
-      url: "https://tanemelo.pages.dev/",
+      url: "https://tanemelo.mlabcraft.com/",
       description:
         "鼻歌や口笛からメロディーを採譜し、五線譜やピアノロールで編集できる音楽スケッチアプリです。自分のメロディーにコードや簡易伴奏を付けて聞き返し、MIDIやWAVなどで書き出せます。録音音声と採譜処理は端末内で扱います。",
       tags: ["Webアプリ", "音楽", "作曲", "鼻歌"],
@@ -506,6 +510,28 @@ const SITE_CONFIG = {
       imagePosition: "center 65%",
       privacyHighlight: "録音・採譜は端末内で完結",
       privacyDetail: "録音音声は利用中のブラウザ内に保存し、外部の解析APIへ送信せず端末内で採譜します。",
+      cta: "ブラウザで試してみる",
+    },
+    {
+      show: true,
+      repo: "fretglow",
+      shelf: "creative",
+      name: "FRETGLOW",
+      hook: "タブ譜が読めなくても、ギターで最初のリフを弾いてみたいときに",
+      url: "https://fretglow.mlabcraft.com/",
+      description: "光る指板と指ごとの色を頼りに、弦1本のリフからコードまで練習できます。伴奏に合わせて自由に弾けるジャムスタジオとチューナーも使えます。",
+      tags: ["Webアプリ", "音楽", "ギター", "ロック", "練習"],
+      category: "音楽・創作",
+      audiences: ["education", "creative"],
+      platform: "Webアプリ",
+      instantTry: true,
+      tryBadges: ["登録不要・すぐ試せる", "楽器なしでも演奏可能"],
+      summary: "光る指板で押さえる位置と指づかいを確認しながら、リフやコードを練習。画面のタップでも、手元のギターでも演奏できます。",
+      screenshot: "assets/fretglow-craft.png",
+      screenshotLabel: "6弦1本でリフを練習する画面と、指づかいを色で示す指板",
+      imagePosition: "center center",
+      privacyHighlight: "クラウド同期は任意",
+      privacyDetail: "練習の進み具合はブラウザに保存されます。クラウド同期を利用すると、進捗データをサーバーに送信します。",
       cta: "ブラウザで試してみる",
     },
     {
