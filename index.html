@@ -128,9 +128,14 @@
         <form class="comment-form" id="comment-form" hidden>
           <label for="comment-text">感想・質問を書く</label>
           <textarea id="comment-text" maxlength="500" rows="3" placeholder="使ってみて気づいたことや質問を書いてください。" required></textarea>
+          <p class="community-hint" id="post-rules">
+            <strong>掲示板の利用規約</strong><br>
+            Googleの表示名と投稿内容はログインしていない人にも公開されます。投稿の管理・削除のため、利用者IDと投稿日時も保存されます。
+            個人の連絡先、機密情報、他人の権利を侵害する内容、誹謗中傷、広告の投稿は禁止です。運営者は違反投稿を削除することがあります。
+          </p>
           <div class="form-footer">
             <span><span id="comment-count">0</span>/500文字</span>
-            <button class="primary-button" type="submit">投稿する</button>
+            <button class="primary-button" type="submit" aria-describedby="post-rules">規約に同意して投稿</button>
           </div>
           <p class="form-message" id="form-message" aria-live="polite"></p>
         </form>
