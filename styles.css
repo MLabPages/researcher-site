@@ -885,13 +885,25 @@ a {
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  /* subgrid でプレビュー / 本文 / CTA / meta を行揃えする。
+     親の row-gap は subgrid 行にも効くため 0 にし、カード間は margin で取る。 */
+  column-gap: 24px;
+  row-gap: 0;
+  /* 最終行カードの margin-bottom を相殺し、従来の gap と同様の外側余白にする */
+  margin-bottom: -24px;
 }
 
 .tool-card {
-  display: flex;
-  flex-direction: column;
+  /* プレビュー / 本文 / CTA / meta の4行を親グリッドと共有して揃える。
+     details を開くと meta 行だけ伸び、CTA 行（ボタン）の位置は行内で維持される。 */
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  column-gap: 0;
   min-width: 0;
+  margin-bottom: 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -906,10 +918,8 @@ a {
   border-color: var(--color-border-strong);
 }
 
-.tool-card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+.tool-card-main {
+  min-width: 0;
   padding-top: 12px;
 }
 
@@ -1022,10 +1032,13 @@ a {
   stroke-width: 2.3;
 }
 
-/* プライマリCTAボタン */
+/* プライマリCTAボタン
+   縦位置は .tool-grid の subgrid（プレビュー / 本文 / CTA）で揃える。 */
 
 .tool-actions {
-  margin-top: auto;
+  margin-top: 0;
+  align-self: start;
+  width: 100%;
 }
 
 .tool-cta-button {
@@ -1061,9 +1074,12 @@ a {
 .tool-meta {
   display: flex;
   align-items: flex-start;
+  align-content: flex-start;
+  align-self: start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 12px;
+  width: 100%;
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid #ebeeea;
@@ -1867,7 +1883,13 @@ html:has(.screen-dialog[open]) { overflow: hidden; }
   .shelf-header h3 { font-size: 19px; }
   .shelf-lead { font-size: 12.5px; padding-left: 0; }
 
-  .tool-grid { grid-template-columns: 1fr; gap: 20px; }
+  .tool-grid {
+    grid-template-columns: 1fr;
+    column-gap: 20px;
+    row-gap: 0;
+    margin-bottom: -20px;
+  }
+  .tool-card { margin-bottom: 20px; }
   .tool-card { padding: 14px 15px 15px; }
   .tool-card h3 { font-size: 18px; }
 
