@@ -54,9 +54,9 @@ const SITE_CONFIG = {
     {
       id: "creative",
       badge: "創作・フィールド",
-      title: "音をつくる・まちを歩く",
-      lead: "鼻歌からの作曲、光る指板でのギター練習、古地図と現代地図を重ねて見る地域・防災マップ。",
-      summaryItems: ["鼻歌から作曲", "ギター練習", "古地図×防災マップ"],
+      title: "音をつくる・まちを歩く・遊ぶ",
+      lead: "鼻歌からの作曲、光る指板でのギター練習、古地図と現代地図を重ねて見る地域・防災マップ、親子で遊べる車探し。",
+      summaryItems: ["鼻歌から作曲", "ギター練習", "古地図×防災マップ", "車探し"],
     },
   ],
 
@@ -90,6 +90,10 @@ const SITE_CONFIG = {
   // ---- お知らせ ----
   // 上に書いたものほど先に表示。古いものは消してOK。
   news: [
+    {
+      date: "2026-12-16",
+      text: "車の名前を聞いたり、お題の車を探したりして遊べる「くるまポン！」を掲載しました。",
+    },
     {
       date: "2026-12-16",
       text: "光る指板を見ながらロックギターを練習できる「FRETGLOW」を掲載しました。ギターが手元になくても、画面をタップして演奏できます。",
@@ -559,6 +563,29 @@ const SITE_CONFIG = {
       privacyHighlight: "地図で地域の過去と現在を比較",
       privacyDetail: "カメラ・位置情報は、調整中の現地AR表示を使う場合だけ利用します。",
       cta: "試作版をブラウザで試す",
+    },
+
+    {
+      show: true,
+      repo: "kuruma-pon",
+      hideReadme: true,
+      shelf: "creative",
+      name: "くるまポン！",
+      hook: "乗り物が好きなお子さんと、車の名前や音で遊びたいときに",
+      url: "https://kuruma-pon.mlabcraft.com/",
+      description: "画面をタップすると車が登場します。好きな車を選んで走らせたり、お題の車を見つけてタップする「さがしてポン」で遊んだりできます。空の色は昼・夕方・夜に切り替えられます。",
+      tags: ["Webアプリ", "親子", "乗り物", "ゲーム"],
+      category: "親子・遊び",
+      audiences: ["creative"],
+      platform: "Webアプリ",
+      instantTry: true,
+      tryBadges: ["登録不要・すぐ試せる", "音声・効果音はオフにできます"],
+      summary: "タップして車を走らせ、名前や音を聞いてみよう。走ってくる車の中から、お題と同じ車を探すゲームも楽しめます。",
+      screenshot: "assets/kuruma-pon-craft.png",
+      screenshotLabel: "道路を走る車の中からタンクローリーを探す「さがしてポン」",
+      imagePosition: "center center",
+      privacyDetail: "アカウント登録や名前の入力は不要です。画面上の「おと」と「こえ」で効果音と読み上げを個別に切り替えられます。",
+      cta: "ブラウザで遊んでみる",
     },
 
     // ↓ 以下は今は非表示（show: false）。載せたくなったら true にしてください。
