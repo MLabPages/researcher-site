@@ -587,6 +587,30 @@ const SITE_CONFIG = {
       privacyDetail: "アカウント登録や名前の入力は不要です。画面上の「おと」と「こえ」で効果音と読み上げを個別に切り替えられます。",
       cta: "ブラウザで遊んでみる",
     },
+    {
+      show: true,
+      repo: "mlab-form-museum",
+      hideReadme: true,
+      shelf: "creative",
+      name: "FORM / M-Lab 美術館",
+      hook: "ブラウザで3D美術館を歩き、リップや彫刻に触れて遊びたいときに",
+      url: "https://museum.mlabcraft.com/",
+      description:
+        "Three.jsで作った、ブラウザで遊べる3D美術館です。リップ展（ふた開閉・回転・塗り替え）、音が鳴る彫刻展（演奏や「まねっこ演奏」）、オリジナルのリップを作って飾れる工房、八方対称で描ける壁キャンバスに加え、星のかけら探し・影あてクイズ・かくれんぼ・来館手帳・記念写真など、登録不要ですぐ遊べます。学生展の応募・審査（教員の承認後に公開）や展示前の確認室も備えます。",
+      tags: ["Webアプリ", "3D", "美術館", "創作"],
+      category: "創作・遊び",
+      audiences: ["creative", "education"],
+      platform: "Webアプリ",
+      instantTry: true,
+      tryBadges: ["登録不要・すぐ試せる", "記録はブラウザ内のみ"],
+      summary: "3D美術館でリップ展・音の彫刻・工房・壁キャンバスを体験。探しものやクイズ、学生展の応募にも対応。",
+      screenshot: "assets/mlab-form-museum-craft.png",
+      screenshotLabel: "かたちの標本室と入口ホールの3D展示画面",
+      imagePosition: "center center",
+      privacyHighlight: "記録はブラウザのlocalStorageのみ",
+      privacyDetail: "来館記録や工房作品・壁の絵はブラウザのlocalStorageにのみ保存され、学生展へ応募しない限り外部に送信されません。",
+      cta: "ブラウザで遊んでみる",
+    },
 
     // ↓ 以下は今は非表示（show: false）。載せたくなったら true にしてください。
     {
